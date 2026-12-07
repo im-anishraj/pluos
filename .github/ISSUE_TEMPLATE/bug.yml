@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Oska is at the **concept stage** and has no released compiler yet. Use this form for errors in the repository itself:
+        PLUOS is at the **concept stage** and has no released compiler yet. Use this form for errors in the repository itself:
         broken links, incorrect or contradictory documentation, problems in templates or setup, and (once it exists) defects in code.
         **Security issues:** do not file them here. Use the private reporting link on the issue chooser page.
   - type: textarea

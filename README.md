@@ -1,5 +1,5 @@
 <!-- banner placeholder: add once the logo exists -->
-# oska
+# PLUOS
 
 **An experimental general-purpose programming language, currently at the concept and specification stage.**
 
@@ -7,7 +7,7 @@
 
 ## Vision
 
-Oska aims to be a modern language that is simple to start with and capable enough for professional software, with a dependable type system and good developer tooling.
+PLUOS aims to be a modern language that is simple to start with and capable enough for professional software, with a dependable type system and good developer tooling.
 
 ## Why this exists
 
@@ -51,7 +51,7 @@ Ideas and design feedback are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). The name “Oska” and its logo are not licensed by the software license.
+Apache-2.0. See [LICENSE](LICENSE). The name “PLUOS” and its logo are not licensed by the software license.
 
 ## Acknowledgements
 

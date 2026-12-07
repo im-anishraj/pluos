@@ -1,14 +1,14 @@
 name: Language proposal
-description: Suggest a change or addition to Oska's design (syntax, semantics, types, standard library, tooling direction).
+description: Suggest a change or addition to PLUOS's design (syntax, semantics, types, standard library, tooling direction).
 title: "[Proposal]: "
 labels: ["idea", "status: needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Oska is at the **concept stage**. Nothing in the language is final, and proposals are welcome.
+        PLUOS is at the **concept stage**. Nothing in the language is final, and proposals are welcome.
         Small, focused proposals are easiest to discuss. Larger changes may later be turned into a formal RFC (see `docs/rfcs/`).
-        For open-ended ideas or questions, please use [Discussions](https://github.com/im-anishraj/oska/discussions) first.
+        For open-ended ideas or questions, please use [Discussions](https://github.com/im-anishraj/PLUOS/discussions) first.
   - type: dropdown
     id: area
     attributes:

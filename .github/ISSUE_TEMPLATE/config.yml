@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Ask a question or start a discussion
-    url: https://github.com/im-anishraj/oska/discussions
+    url: https://github.com/im-anishraj/PLUOS/discussions
     about: Questions, early ideas and open-ended design conversation belong in Discussions.
   - name: Report a security vulnerability
-    url: https://github.com/im-anishraj/oska/security/advisories/new
+    url: https://github.com/im-anishraj/PLUOS/security/advisories/new
     about: Please report security issues privately here, not in a public issue. See SECURITY.md.
