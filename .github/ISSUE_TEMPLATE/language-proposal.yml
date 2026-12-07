@@ -1,0 +1,67 @@
+name: Language proposal
+description: Suggest a change or addition to Oska's design (syntax, semantics, types, standard library, tooling direction).
+title: "[Proposal]: "
+labels: ["idea", "status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Oska is at the **concept stage**. Nothing in the language is final, and proposals are welcome.
+        Small, focused proposals are easiest to discuss. Larger changes may later be turned into a formal RFC (see `docs/rfcs/`).
+        For open-ended ideas or questions, please use [Discussions](https://github.com/im-anishraj/oska/discussions) first.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the language or project does this affect?
+      options:
+        - Syntax
+        - Type system
+        - Semantics / runtime behavior
+        - Standard library
+        - Tooling (formatter, language server, package manager, CLI)
+        - Python interoperability
+        - Specification / documentation
+        - Governance / process
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem does this solve? Describe a real situation where the current design (or lack of one) falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe what you propose. Illustrative examples are welcome, but please mark them as examples, not accepted syntax.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, including how other languages handle this, and why you prefer your proposal.
+    validations:
+      required: false
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Drawbacks and open questions
+      description: Costs, risks, interactions with other features, anything you are unsure about.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues, Discussions and RFCs and did not find a duplicate.
+          required: true
+        - label: I understand this is a proposal for discussion, not a commitment that it will be accepted.
+          required: true
+        - label: I have read the Code of Conduct.
+          required: true

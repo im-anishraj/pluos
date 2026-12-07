@@ -1,0 +1,38 @@
+name: Documentation improvement
+description: Suggest a fix, clarification or addition to the documentation.
+title: "[Docs]: "
+labels: ["documentation", "status: needs-triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of change
+      options:
+        - Typo or grammar
+        - Unclear or confusing explanation
+        - Outdated or incorrect information
+        - Missing documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where?
+      description: File path, page or URL.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should change?
+      description: Describe the problem and, if you can, the wording or content you suggest.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be willing to open a pull request for this.
+          required: false
