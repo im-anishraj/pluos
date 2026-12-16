@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLUOS Playground · Run PLUOS in your browser</title>
+  <meta name="description" content="Try PLUOS in your browser. Edit typed programs, validate JSON, and run tests using the PLUOS compiler and bytecode VM.">
+  <meta name="theme-color" content="#0c1117">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="./"><img src="mark.svg" alt="">PLUOS</a>
+      <span class="version">0.1.0</span>
+      <a class="push" href="https://github.com/im-anishraj/pluos/blob/main/docs/spec.md">Reference</a>
+      <a href="https://github.com/im-anishraj/pluos">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="download" href="https://github.com/im-anishraj/pluos/releases/tag/v0.1.0">Download</a>
+    </nav>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h1>Playground</h1>
+      <select id="example" aria-label="Example program" disabled>
+        <option value="power">Power meter</option>
+        <option value="tour">Factorials &amp; tests</option>
+        <option value="hello">Hello, PLUOS!</option>
+      </select>
+      <div class="actions">
+        <button data-action="check" disabled>Check</button>
+        <button data-action="test" disabled>Test</button>
+        <button id="run" data-action="run" title="Run (Ctrl or Command + Enter)" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Run
+        </button>
+      </div>
+    </div>
+    <section class="workbench" aria-label="PLUOS program">
+      <div class="source pane">
+        <div class="bar">
+          <img src="mark.svg" alt="" width="20" height="20">
+          <label for="code">main.plu</label>
+          <button class="push small" id="restore" disabled>Reset</button>
+          <button class="small" id="copy" disabled>Copy</button>
+        </div>
+        <div class="editor">
+          <pre id="numbers" aria-hidden="true"></pre>
+          <pre id="colors" aria-hidden="true"></pre>
+          <textarea id="code" aria-label="PLUOS source" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off" maxlength="65536" disabled></textarea>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="pane input">
+        <div class="bar">
+          <span aria-hidden="true" class="braces">{ }</span>
+          <label for="input">Standard input</label>
+          <button class="push small" id="toggle" disabled>Try invalid JSON</button>
+        </div>
+        <textarea spellcheck="false" id="input" autocapitalize="off" placeholder="Text for read()" maxlength="65536" disabled></textarea>
+      </div>
+      <div class="pane result">
+        <div class="bar">
+          <span aria-hidden="true" class="prompt">❯</span> Output
+          <span id="status" class="push" role="status">Loading runtime…</span>
+          <button class="small" id="retry" hidden>Retry</button>
+        </div>
+        <pre id="output" aria-live="polite">Press Run to execute main.plu.</pre>
+      </div>
+    </section>
+    <footer>
+      <span>Runs in this browser via <a href="https://pyodide.org/">Pyodide</a>. Code and input stay on this device.</span>
+      <a href="https://github.com/im-anishraj/pluos/blob/main/playground/README.md">Limits &amp; credits</a>
+      <a href="https://github.com/im-anishraj/pluos/discussions">Discuss PLUOS ↗</a>
+    </footer>
+    <noscript>Enable JavaScript and WebAssembly to use the playground.</noscript>
+  </main>
+</body>
+</html>

@@ -1,85 +1,92 @@
-# PLUOS
+<h1 align="center">
+  <img src="playground/mark.svg" width="45" height="45" alt=""><br>
+  PLUOS
+</h1>
 
-PLUOS is an experimental, statically typed language for small programs that work with external data. Define a record once, check incoming JSON against it and export the same structure as JSON Schema.
+<p align="center"><strong>A statically typed language for scripts that work with real-world data.</strong></p>
+<p align="center">
+  <a href="https://im-anishraj.github.io/pluos/"><strong>Open the playground</strong></a> ·
+  <a href="https://github.com/im-anishraj/pluos/releases/tag/v0.1.0">Download v0.1.0</a> ·
+  <a href="docs/spec.md">Language reference</a> ·
+  <a href="https://github.com/im-anishraj/pluos/discussions">Discussions</a>
+</p>
 
-**Version 0.1.0** includes a compiler, bytecode VM, command-line tools and a VS Code extension. The bootstrap toolchain runs on Python 3.11+ with no runtime dependencies. The language and bytecode format can change.
+<p align="center">
+  <a href="https://github.com/im-anishraj/pluos/actions/workflows/ci.yml"><img src="https://github.com/im-anishraj/pluos/actions/workflows/ci.yml/badge.svg?branch=main" alt="Compiler and CLI checks"></a>
+  <a href="https://github.com/im-anishraj/pluos/actions/workflows/playground.yml"><img src="https://github.com/im-anishraj/pluos/actions/workflows/playground.yml/badge.svg?branch=main" alt="Playground checks and deployment"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-267361" alt="Apache 2.0"></a>
+</p>
+
+[![PLUOS flags a string at $[1].watts. Replacing it with the integer 60 makes the power meter print 180.](docs/assets/power.gif)](https://im-anishraj.github.io/pluos/)
+
+**Try the demo** in the [playground](https://im-anishraj.github.io/pluos/). Press **Run** to total two readings. Choose **Try wrong type** and run again. PLUOS shows exactly where the data stopped matching the record.
+
+## One record, three uses
+
+A power meter expects integer readings. The same `Reading` declaration checks field access in your code, validates incoming JSON and generates a schema for the system that sends it.
 
 ```pluos
 record Reading { sensor: Str, watts: Int }
 
 fn main() -> Result[Unit] uses io {
     let rows = read()? |> decode[List[Reading]]()?
-    let loads = [row.watts for row in rows if row.watts > 0]
+    let loads = [r.watts for r in rows if r.watts > 0]
     loads |> sum() |> print()
     return ok(unit)
 }
 ```
 
-A missing field or wrong value type stops this program before the calculation. A string in the second row's `watts` field produces `error: $[1].watts: expected Int`. The `?` propagates a failed result. A function without `uses io` cannot call `read`, `print` or another function that declares I/O.
+- **Follow the data.** The pipeline operator `|>` passes a value as the next call's first argument.
+- **Handle failures.** `?` returns an error to the caller. [Match both outcomes](examples/tour.plu) when you can recover locally.
+- **See external effects.** `uses io` tells callers that `main` can read and print. The checker follows these declarations across calls.
 
-## Try PLUOS
+## Run it locally
 
-From the repository root, use Python 3.11 or later.
+The experimental compiler and bytecode VM require Python 3.11+ with no third-party runtime dependencies. Clone the repository or extract the [source archive](https://github.com/im-anishraj/pluos/archive/refs/tags/v0.1.0.zip).
 
 ```sh
-python -m pluos run examples/hello.plu
-python -m pluos run examples/tour.plu
-python -m pluos test examples/ci
-python -m pluos run examples/ci --input examples/ci/jobs.json
+git clone https://github.com/im-anishraj/pluos.git
+cd pluos
+python -m pluos run examples/power --input examples/power/readings.json
 ```
 
-The last command summarizes three build jobs.
+The program prints `180`. Now pass the [same readings with one quoted number](examples/power/invalid.json).
 
-```json
-{"jobs":3,"failed":["integration"],"total_ms":1970}
+```sh
+python -m pluos run examples/power --input examples/power/invalid.json
 ```
 
-Open [main.plu](examples/ci/main.plu) and [jobs.plu](examples/ci/jobs.plu) to trace the data from input to report. Change a duration in [jobs.json](examples/ci/jobs.json) to `-1` to try an application error. Change it to `"fast"` to try a type error.
+```text
+error: $[1].watts: expected Int
+```
 
-## Start a project
+Export the input contract with `python -m pluos schema examples/power "List[Reading]"`. You can also [install the CLI](docs/cli.md) and use `pluos` in place of `python -m pluos`.
+
+## Build something
 
 ```sh
 python -m pluos new greeting
-python -m pluos check greeting
-python -m pluos fmt greeting/main.plu --check
 python -m pluos test greeting
-python -m pluos run greeting
 python -m pluos build greeting -o greeting.pyz
 python greeting.pyz
 ```
 
-The `.pyz` includes checked bytecode and the VM. The recipient needs Python 3.11+ and any explicitly used Python libraries. For a shorter command, install the CLI into an active virtual environment with `python -m pip install .`. Then `pluos` works in place of `python -m pluos`.
+The archive contains checked bytecode and the VM. Recipients need Python 3.11+ and any Python libraries you call.
 
-## Tools
-
-| Command | Behavior |
+| Example | What you'll learn |
 | --- | --- |
-| `new DIR` | Create a directory with `main.plu` and a passing test |
-| `check PATH [--json]` | Check declarations and dependencies without execution |
-| `fmt FILE [--check]` | Format one source file or check its formatting |
-| `run PATH [--input FILE] [--steps N]` | Execute `main` with stdin or a UTF-8 file |
-| `test PATH [--steps N]` | Run each reachable test block in a fresh VM |
-| `build PATH [-o APP.pyz]` | Create a new application archive |
-| `schema PATH "List[Job]"` | Print a JSON Schema for a data type |
-| `validate PATH "List[Job]"` | Validate JSON on stdin and print compact JSON on success |
+| [Hello, PLUOS](examples/hello.plu) | Write a first function and print a message |
+| [Factorials](examples/tour.plu) | Compare recursion with a loop in a test |
+| [Power meter](examples/power/main.plu) | Decode JSON, filter rows and use a pipeline |
+| [CI report](examples/ci/main.plu) | Split a program across files and test business rules |
+| [Python interop](examples/python.plu) | Call a typed Python function with an explicit runtime grant |
 
-A directory resolves to `main.plu`. For `run`, `test`, `check` and `build`, omitting the path uses the current directory. To inspect the report input contract, run `python -m pluos schema examples/ci "List[Job]"`.
+## Get involved
 
-## Python interop
+The language is experimental. Syntax and bytecode may change. Try a small program and [tell us which line surprised you](https://github.com/im-anishraj/pluos/discussions). For a first contribution, start with [a small task](https://github.com/im-anishraj/pluos/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) or [report a bug](https://github.com/im-anishraj/pluos/issues/new/choose).
 
-[examples/python.plu](examples/python.plu) declares `math.sqrt` with a typed signature. Running it without permission reports `E303`. For trusted code, grant the exact callable at launch.
-
-```sh
-python -m pluos run examples/python.plu --allow-python math.sqrt
-```
-
-Python imports and functions run with host privileges. Treat programs, archives and Python dependencies as trusted code. Read the [runtime limits](SECURITY.md) before embedding PLUOS.
-
-## Explore the project
-
-- [Design research and direction](docs/vision.md) and [principles](docs/principles.md)
-- [Language specification](docs/spec.md) and [standard library](docs/library.md)
-- [First design proposal](docs/rfcs/0001-bootstrap.md) and [roadmap](ROADMAP.md)
-- [VS Code setup](editor/vscode/README.md) and [contributor guide](CONTRIBUTING.md)
+- **Use PLUOS** · [CLI guide](docs/cli.md) · [Standard library](docs/library.md) · [VS Code](editor/vscode/README.md) · [Runtime limits](SECURITY.md)
+- **Explore the design** · [Research](docs/vision.md) · [Principles](docs/principles.md) · [Specification](docs/spec.md) · [RFC 0001](docs/rfcs/0001-bootstrap.md)
+- **Contribute** · [Roadmap](ROADMAP.md) · [Developer setup](CONTRIBUTING.md) · [Playground](playground/README.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 The software is licensed under [Apache-2.0](LICENSE). The PLUOS name and logo are excluded from the software license.
