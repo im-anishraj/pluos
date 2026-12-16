@@ -1,0 +1,46 @@
+name: PLUOS
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.14"]
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: ubuntu-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -v
+      - run: python -m pip install .
+      - name: Build from the installed package
+        working-directory: examples
+        run: |
+          pluos build ci -o report.pyz
+          python -I report.pyz --input ci/jobs.json
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: python -m pip install ruff==0.15.22 mypy==2.3.1
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy pluos
+      - run: node --test tests/editor.test.cjs

@@ -1,0 +1,53 @@
+{
+  "name": "PLUOS",
+  "scopeName": "source.pluos",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.pluos",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double.pluos",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.pluos",
+          "match": "\\\\(?:u[0-9a-fA-F]{4}|.)"
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.pluos",
+      "match": "\\b(?:fn|record|if|else|while|for|in|match|return|use|extern|uses|test|let|var)\\b"
+    },
+    {
+      "name": "keyword.operator.pluos",
+      "match": "\\b(?:and|or|not)\\b|->|=>|\\|>|==|!=|<=|>=|[-+*/%?=<>]"
+    },
+    {
+      "name": "constant.language.pluos",
+      "match": "\\b(?:true|false|unit)\\b"
+    },
+    {
+      "name": "constant.numeric.pluos",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?\\b"
+    },
+    {
+      "name": "support.type.pluos",
+      "match": "\\b(?:Str|Bool|Int|Float|Unit|List|Result)\\b"
+    },
+    {
+      "name": "entity.name.type.pluos",
+      "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+    },
+    {
+      "name": "support.function.pluos",
+      "match": "\\b(?:ok|err|read|print|encode|decode|assert|show|at|append|join|len|lines|lower|upper|trim|split|parse_int|range|sum|to_float)\\b"
+    },
+    {
+      "name": "entity.name.function.pluos",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*\\()"
+    }
+  ]
+}

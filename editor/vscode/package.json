@@ -1,0 +1,85 @@
+{
+  "name": "pluos",
+  "displayName": "PLUOS",
+  "description": "Language support for PLUOS programs, including diagnostics, syntax highlighting, snippets and tasks.",
+  "version": "0.1.0",
+  "publisher": "im-anishraj",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/im-anishraj/pluos.git",
+    "directory": "editor/vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "files": ["extension.js", "language-configuration.json", "pluos.tmLanguage.json", "snippets.json", "LICENSE", "README.md"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Checking and executing a program require a trusted workspace.",
+      "restrictedConfigurations": [
+        "pluos.executable"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "pluos",
+        "extensions": [
+          ".plu"
+        ],
+        "aliases": [
+          "PLUOS",
+          "pluos"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pluos",
+        "scopeName": "source.pluos",
+        "path": "./pluos.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "pluos",
+        "path": "./snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "PLUOS",
+      "properties": {
+        "pluos.executable": {
+          "type": "string",
+          "default": "pluos",
+          "description": "Path to the PLUOS command installed by pip."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "pluos.check",
+        "title": "PLUOS: Check Current File",
+        "enablement": "editorLangId == pluos && isWorkspaceTrusted"
+      },
+      {
+        "command": "pluos.run",
+        "title": "PLUOS: Run Current File",
+        "enablement": "editorLangId == pluos && isWorkspaceTrusted"
+      },
+      {
+        "command": "pluos.test",
+        "title": "PLUOS: Test Current File",
+        "enablement": "editorLangId == pluos && isWorkspaceTrusted"
+      }
+    ]
+  }
+}

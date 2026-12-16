@@ -1,0 +1,5 @@
+[
+  {"name": "lint", "duration_ms": 80, "passed": true},
+  {"name": "build", "duration_ms": 1250, "passed": true},
+  {"name": "integration", "duration_ms": 640, "passed": false}
+]

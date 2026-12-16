@@ -1,0 +1,26 @@
+use "jobs.plu"
+
+fn report(raw: Str) -> Result[Report] {
+    let jobs = decode[List[Job]](raw)?
+    return summarize(jobs)
+}
+
+fn main() -> Result[Unit] uses io {
+    let summary = read()? |> report()?
+    summary |> encode() |> print()
+    return ok(unit)
+}
+
+test "failure names stay in input order" {
+    let a = Job(name: "build", duration_ms: 230, passed: false)
+    let b = Job(name: "test", duration_ms: 110, passed: false)
+    let expected = Report(jobs: 2, failed: ["build", "test"], total_ms: 340)
+    assert(report(encode([a, b])) == ok(expected))
+}
+
+test "invalid fields include the input path" {
+    match report("[{\"name\":\"lint\",\"duration_ms\":true,\"passed\":false}]") {
+        ok(summary) => { assert(false) }
+        err(message) => { assert(message == "$[0].duration_ms: expected Int") }
+    }
+}

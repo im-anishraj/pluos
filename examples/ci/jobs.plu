@@ -1,0 +1,46 @@
+// This file is shared by the CLI, the tests and the schema exporter.
+record Job {
+    name: Str,
+    duration_ms: Int,
+    passed: Bool,
+}
+
+record Report {
+    jobs: Int,
+    failed: List[Str],
+    total_ms: Int,
+}
+
+fn summarize(jobs: List[Job]) -> Result[Report] {
+    var total = 0
+    for job in jobs {
+        if job.duration_ms < 0 {
+            return err(job.name + ": negative duration")
+        }
+        if job.duration_ms > 9223372036854775807 - total {
+            return err("total duration too large")
+        }
+        total = total + job.duration_ms
+    }
+    let failed = [job.name for job in jobs if not job.passed]
+    return ok(Report(jobs: len(jobs), failed: failed, total_ms: total))
+}
+
+test "an empty run is valid" {
+    match summarize([]) {
+        ok(report) => {
+            assert(report.jobs == 0)
+            assert(len(report.failed) == 0)
+            assert(report.total_ms == 0)
+        }
+        err(message) => { assert(false) }
+    }
+}
+
+test "duration must not be negative" {
+    let bad = Job(name: "lint", duration_ms: -1, passed: true)
+    match summarize([bad]) {
+        ok(report) => { assert(false) }
+        err(message) => { assert(message == "lint: negative duration") }
+    }
+}

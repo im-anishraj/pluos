@@ -1,0 +1,35 @@
+{
+  "Entry point": {
+    "prefix": "main",
+    "body": [
+      "fn main() uses io {",
+      "    print(\"${1:Hello, PLUOS!}\")",
+      "}"
+    ]
+  },
+  "Data record": {
+    "prefix": "record",
+    "body": [
+      "record ${1:Item} {",
+      "    ${2:name}: ${3:Str},",
+      "}"
+    ]
+  },
+  "Result match": {
+    "prefix": "match",
+    "body": [
+      "match ${1:result} {",
+      "    ok(${2:value}) => { $3 }",
+      "    err(${4:problem}) => { $5 }",
+      "}"
+    ]
+  },
+  "Test block": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:example}\" {",
+      "    assert(${2:true})",
+      "}"
+    ]
+  }
+}

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        PLUOS is at the **concept stage**. Nothing in the language is final, and proposals are welcome.
+        PLUOS has an experimental implementation. Please compare your proposal with docs/spec.md.
         Small, focused proposals are easiest to discuss. Larger changes may later be turned into a formal RFC (see `docs/rfcs/`).
         For open-ended ideas or questions, please use [Discussions](https://github.com/im-anishraj/PLUOS/discussions) first.
   - type: dropdown
@@ -37,7 +37,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: Describe what you propose. Illustrative examples are welcome, but please mark them as examples, not accepted syntax.
+      description: Describe your proposal and distinguish proposed syntax from existing behavior.
     validations:
       required: true
   - type: textarea
