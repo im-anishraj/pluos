@@ -1,0 +1,7 @@
+fn watts(n: Int) -> Str {
+    return show(n) + " W"
+}
+
+test "render zero" {
+    assert(watts(0) == "0 W")
+}

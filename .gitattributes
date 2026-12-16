@@ -3,3 +3,4 @@
 *.vsix binary
 *.gif binary
 *.png binary
+*.plupkg binary

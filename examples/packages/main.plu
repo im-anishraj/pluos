@@ -1,0 +1,13 @@
+use "pkg:powercalc"
+
+fn main() -> Result[Unit] uses io {
+    let rows = read()? |> decode[List[powercalc.Reading]]()?
+    rows |> powercalc.total() |> print()
+    return ok(unit)
+}
+
+test "two devices" {
+    let desk = powercalc.Reading(sensor: "desk", watts: 120)
+    let lamp = powercalc.Reading(sensor: "lamp", watts: 60)
+    assert(powercalc.total([desk, lamp]) == "180 W")
+}

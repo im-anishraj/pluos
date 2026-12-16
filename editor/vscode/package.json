@@ -2,7 +2,7 @@
   "name": "pluos",
   "displayName": "PLUOS",
   "description": "Language support for PLUOS programs, including diagnostics, syntax highlighting, snippets and tasks.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "im-anishraj",
   "license": "Apache-2.0",
   "repository": {
@@ -60,7 +60,7 @@
         "pluos.executable": {
           "type": "string",
           "default": "pluos",
-          "description": "Path to the PLUOS command installed by pip."
+          "description": "Path to the native PLUOS executable. Defaults to pluos on PATH."
         }
       }
     },

@@ -1,4 +1,6 @@
-# PLUOS command-line guide
+# PLUOS 0.1 bootstrap command-line guide
+
+For current installations, see the [native CLI](native.md) and [package manager](packages.md). This page describes the original Python toolchain for projects that use Python interop or bytecode archives.
 
 ## Installation
 

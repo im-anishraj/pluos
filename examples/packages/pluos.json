@@ -1,0 +1,11 @@
+{
+  "name": "packages",
+  "version": "0.1.0",
+  "kind": "app",
+  "dependencies": {
+    "powercalc": {
+      "version": "0.1.0",
+      "path": "../libraries/powercalc"
+    }
+  }
+}

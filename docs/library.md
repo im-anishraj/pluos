@@ -1,6 +1,6 @@
-# PLUOS 0.1 standard library
+# PLUOS 0.2 standard library
 
-In the tables, `T` means any data type and `N` means `Int` or `Float`. These are documentation variables. User-defined generic functions are outside 0.1.
+In the tables, `T` means any data type and `N` means `Int` or `Float`. These are documentation variables. User-defined generic functions are outside 0.2.
 
 ## Input, output and data
 
@@ -18,7 +18,7 @@ In the tables, `T` means any data type and `N` means `Int` or `Float`. These are
 | Call | Result | Behavior |
 | --- | --- | --- |
 | `trim(s: Str)` | `Str` | Strip surrounding whitespace. |
-| `lower(s: Str)`, `upper(s: Str)` | `Str` | Apply Unicode case conversion. |
+| `lower(s: Str)`, `upper(s: Str)` | `Str` | Apply simple Unicode case conversion to each scalar. |
 | `lines(s: Str)` | `List[Str]` | Split at line boundaries, dropping terminators and a trailing empty line. |
 | `split(s: Str, delimiter: Str)` | `Result[List[Str]]` | Preserve empty pieces. An empty delimiter fails. |
 | `join(xs: List[Str], separator: Str)` | `Str` | Put the separator between consecutive elements. |

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "dependencies": {
+    "units": {
+      "version": "0.1.0",
+      "path": "../units"
+    }
+  },
+  "packages": {
+    "units": {
+      "version": "0.1.0",
+      "sha256": "bfdec0929ee3b93d8ff5f4400bad83e180d5e6f8af0b4ef3c1e00fb3fa6ddbdc",
+      "requires": {}
+    }
+  }
+}

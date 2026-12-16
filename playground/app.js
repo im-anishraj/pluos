@@ -144,7 +144,7 @@ function execute(action) {
   busy = true;
   controls();
   display("Running…", "");
-  timer = setTimeout(() => failed("Execution exceeded five seconds. Retry to restart the VM."), 5000);
+  timer = setTimeout(() => failed("Execution exceeded five seconds. Retry to restart the worker."), 5000);
   worker.postMessage({ source: code.value, input: input.value, action });
 }
 

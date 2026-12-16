@@ -3,16 +3,16 @@
   PLUOS
 </h1>
 
-<p align="center"><strong>A statically typed language for scripts that work with real-world data.</strong></p>
+<p align="center"><strong>A statically typed language for building standalone data tools.</strong></p>
 <p align="center">
   <a href="https://im-anishraj.github.io/pluos/"><strong>Open the playground</strong></a> ·
-  <a href="https://github.com/im-anishraj/pluos/releases/tag/v0.1.0">Download v0.1.0</a> ·
+  <a href="https://github.com/im-anishraj/pluos/releases/latest">Download the native CLI</a> ·
   <a href="docs/spec.md">Language reference</a> ·
   <a href="https://github.com/im-anishraj/pluos/discussions">Discussions</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/im-anishraj/pluos/actions/workflows/ci.yml"><img src="https://github.com/im-anishraj/pluos/actions/workflows/ci.yml/badge.svg?branch=main" alt="Compiler and CLI checks"></a>
+  <a href="https://github.com/im-anishraj/pluos/actions/workflows/native.yml"><img src="https://github.com/im-anishraj/pluos/actions/workflows/native.yml/badge.svg?branch=main" alt="Compiler and CLI checks"></a>
   <a href="https://github.com/im-anishraj/pluos/actions/workflows/playground.yml"><img src="https://github.com/im-anishraj/pluos/actions/workflows/playground.yml/badge.svg?branch=main" alt="Playground checks and deployment"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-267361" alt="Apache 2.0"></a>
 </p>
@@ -42,36 +42,51 @@ fn main() -> Result[Unit] uses io {
 
 ## Run it locally
 
-The experimental compiler and bytecode VM require Python 3.11+ with no third-party runtime dependencies. Clone the repository or extract the [source archive](https://github.com/im-anishraj/pluos/archive/refs/tags/v0.1.0.zip).
+[Download PLUOS for Windows, Linux or macOS](https://github.com/im-anishraj/pluos/releases/latest). Extract the ZIP and open a terminal in that directory. **The CLI and compiled programs run without Python or Go installed.**
 
 ```sh
-git clone https://github.com/im-anishraj/pluos.git
-cd pluos
-python -m pluos run examples/power --input examples/power/readings.json
+./power --input readings.json
+./pluos new greeting
+./pluos test greeting
+./pluos run greeting
 ```
 
-The program prints `180`. Now pass the [same readings with one quoted number](examples/power/invalid.json).
+The included power meter prints `180 W`. The new project prints `Hello, PLUOS!`. In Windows PowerShell you can use `.\pluos.exe` and `.\power.exe`.
+
+## Ship a single executable
+
+Install [Go 1.24+](https://go.dev/dl/) for the compilation step. PLUOS generates native code for the host platform and includes your program's dependencies and runtime in one executable.
 
 ```sh
-python -m pluos run examples/power --input examples/power/invalid.json
+./pluos build greeting --locked -o hello
+./hello
 ```
 
-```text
-error: $[1].watts: expected Int
-```
+Copy `hello` or `hello.exe` to another machine with the same OS and CPU architecture. See the [native CLI guide](docs/native.md) for building PLUOS itself and migrating from 0.1.
 
-Export the input contract with `python -m pluos schema examples/power "List[Reading]"`. You can also [install the CLI](docs/cli.md) and use `pluos` in place of `python -m pluos`.
+## Share a library
 
-## Build something
+The ZIP includes a portable `powercalc` package. It depends on a second library for units. Add it to the project and inspect both entries in the lockfile.
 
 ```sh
-python -m pluos new greeting
-python -m pluos test greeting
-python -m pluos build greeting -o greeting.pyz
-python greeting.pyz
+./pluos add powercalc-0.1.0.plupkg --project greeting
+./pluos deps --project greeting
+./pluos install --offline --project greeting
 ```
 
-The archive contains checked bytecode and the VM. Recipients need Python 3.11+ and any Python libraries you call.
+Add `use "pkg:powercalc"` to call `powercalc.total(rows)`. See the [complete example](examples/packages/main.plu) and [package guide](docs/packages.md) for typed imports, local development, HTTPS downloads and SHA-256 pins.
+
+## Explore the examples
+
+From a checkout with `pluos` on PATH, try the README program and export its JSON Schema.
+
+```sh
+pluos run examples/power --input examples/power/readings.json
+pluos run examples/power --input examples/power/invalid.json
+pluos schema examples/power "List[Reading]"
+```
+
+The first run prints `180`. The second fails with `error: $[1].watts: expected Int`.
 
 | Example | What you'll learn |
 | --- | --- |
@@ -79,13 +94,15 @@ The archive contains checked bytecode and the VM. Recipients need Python 3.11+ a
 | [Factorials](examples/tour.plu) | Compare recursion with a loop in a test |
 | [Power meter](examples/power/main.plu) | Decode JSON, filter rows and use a pipeline |
 | [CI report](examples/ci/main.plu) | Split a program across files and test business rules |
-| [Python interop](examples/python.plu) | Call a typed Python function with an explicit runtime grant |
+| [Package application](examples/packages/main.plu) | Use a record and a function from another library |
+
+Python interop remains available through the [legacy 0.1 bootstrap](docs/cli.md). Native builds reject `extern fn` and `uses python`.
 
 ## Get involved
 
-The language is experimental. Syntax and bytecode may change. Try a small program and [tell us which line surprised you](https://github.com/im-anishraj/pluos/discussions). For a first contribution, start with [a small task](https://github.com/im-anishraj/pluos/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) or [report a bug](https://github.com/im-anishraj/pluos/issues/new/choose).
+The language is experimental. Syntax and package formats may change. Try a small program and [tell us which line surprised you](https://github.com/im-anishraj/pluos/discussions). For a first contribution, start with [a small task](https://github.com/im-anishraj/pluos/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) or [report a bug](https://github.com/im-anishraj/pluos/issues/new/choose).
 
-- **Use PLUOS** · [CLI guide](docs/cli.md) · [Standard library](docs/library.md) · [VS Code](editor/vscode/README.md) · [Runtime limits](SECURITY.md)
+- **Use PLUOS** · [Native CLI](docs/native.md) · [Packages](docs/packages.md) · [Standard library](docs/library.md) · [VS Code](editor/vscode/README.md) · [Runtime limits](SECURITY.md)
 - **Explore the design** · [Research](docs/vision.md) · [Principles](docs/principles.md) · [Specification](docs/spec.md) · [RFC 0001](docs/rfcs/0001-bootstrap.md)
 - **Contribute** · [Roadmap](ROADMAP.md) · [Developer setup](CONTRIBUTING.md) · [Playground](playground/README.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 

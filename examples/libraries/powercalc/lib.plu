@@ -1,0 +1,13 @@
+use "pkg:units"
+
+record Reading { sensor: Str, watts: Int }
+
+fn total(rows: List[Reading]) -> Str {
+    let positive = [row.watts for row in rows if row.watts > 0]
+    return positive |> sum() |> units.watts()
+}
+
+test "negative readings do not count" {
+    let meter = Reading(sensor: "grid", watts: -4)
+    assert(total([meter]) == "0 W")
+}
