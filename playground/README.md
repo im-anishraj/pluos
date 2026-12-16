@@ -9,6 +9,7 @@ The playground uses the compiler and VM from this repository. The site downloads
 - Single-file programs only. The CLI supports local source files and explicitly granted Python calls.
 - The editor and input each accept at most 65,536 UTF-16 code units. Output is limited to 32,768 characters.
 - Each invocation of the VM has a budget of 100,000 instructions. A five-second timeout stops the worker. Retry reloads the runtime and keeps the current edits.
+- The browser worker streams a gzip-compressed WebAssembly module when supported. The download timer resets on progress, so a slow connection can continue past 90 seconds.
 - Use the CLI for full test reporting, formatting, schema export and building applications.
 
 ## Local preview

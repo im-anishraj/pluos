@@ -93,6 +93,11 @@ function failed(message) {
   controls();
 }
 
+function watchDownload() {
+  clearTimeout(timer);
+  timer = setTimeout(() => failed("Download stalled. Check your connection and retry."), 90000);
+}
+
 async function start() {
   el("retry").hidden = true;
   display("Loading runtime…", "The first visit downloads the compiler and WebAssembly runtime.");
@@ -105,10 +110,16 @@ async function start() {
       controls();
     }
     worker = new Worker("./worker.js", { type: "module" });
-    timer = setTimeout(() => failed("Runtime download timed out. Check your connection and retry."), 90000);
+    watchDownload();
     worker.onerror = (event) => failed(event.message || "The compiler could not start. Retry in a WebAssembly-enabled browser.");
     worker.onmessage = ({ data }) => {
       clearTimeout(timer);
+      if (data.progress) {
+        watchDownload();
+        const size = (data.progress / 1_000_000).toFixed(1);
+        display("Loading runtime…", size + " MB loaded. You can edit the program while it loads.");
+        return;
+      }
       if (data.failed) return failed(data.message || "The runtime stopped. Retry to reload it and keep your edits.");
       busy = false;
       if (data.ready) {

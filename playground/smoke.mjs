@@ -3,8 +3,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadPyodide } from "./dist/runtime/pyodide.mjs";
+import { runtimeFetch } from "./dist/download.js";
 
 const dist = new URL("./dist/", import.meta.url);
+const base = new URL("runtime/", dist);
+let loaded = 0;
+const fetchLocal = async (url) => new Response(await readFile(url));
+const loadFile = runtimeFetch(base, fetchLocal, bytes => { loaded = bytes; });
+const wasm = new URL("pyodide.asm.wasm", base);
+const response = await loadFile(wasm);
+assert.equal(response.headers.get("content-type"), "application/wasm");
+const moduleBytes = await readFile(wasm);
+assert.deepEqual(Buffer.from(await response.arrayBuffer()), moduleBytes);
+assert.ok(loaded > 0 && loaded < moduleBytes.length);
+assert.deepEqual(await (await loadFile(new URL("pyodide-lock.json", base))).json(),
+  JSON.parse(await readFile(new URL("pyodide-lock.json", base), "utf8")));
 const py = await loadPyodide({ indexURL: fileURLToPath(new URL("runtime/", dist)) });
 py.unpackArchive(new Uint8Array(await readFile(new URL("pluos.zip", dist))), "zip");
 const bridge = py.runPython("from bridge import run\nrun");
