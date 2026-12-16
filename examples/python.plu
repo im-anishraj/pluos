@@ -1,0 +1,8 @@
+// Run with --allow-python math.sqrt on a trusted machine.
+extern fn sqrt(x: Float) -> Result[Float] = "math.sqrt"
+
+fn main() -> Result[Unit] uses python, io {
+    let root = sqrt(81.0)?
+    print(root)
+    return ok(unit)
+}

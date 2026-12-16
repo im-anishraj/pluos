@@ -1,0 +1,25 @@
+fn factorial(n: Int) -> Int {
+    if n < 2 {
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+
+fn main() uses io {
+    let values = [factorial(i) for i in range(7)]
+    print(values)
+    match at(values, 6) {
+        ok(n) => { print("6! = " + show(n)) }
+        err(problem) => { print(problem) }
+    }
+}
+
+test "iterative and recursive factorial agree" {
+    var i = 1
+    var product = 1
+    while i <= 10 {
+        product = product * i
+        assert(factorial(i) == product)
+        i = i + 1
+    }
+}

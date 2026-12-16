@@ -1,58 +1,85 @@
-<!-- banner placeholder: add once the logo exists -->
 # PLUOS
 
-**An experimental general-purpose programming language, currently at the concept and specification stage.**
+PLUOS is an experimental, statically typed language for small programs that work with external data. Define a record once, check incoming JSON against it and export the same structure as JSON Schema.
 
-> **Status: Concept.** There is no compiler or interpreter yet. Everything below describes goals, not working features.
+**Version 0.1.0** includes a compiler, bytecode VM, command-line tools and a VS Code extension. The bootstrap toolchain runs on Python 3.11+ with no runtime dependencies. The language and bytecode format can change.
 
-## Vision
+```pluos
+record Reading { sensor: Str, watts: Int }
 
-PLUOS aims to be a modern language that is simple to start with and capable enough for professional software, with a dependable type system and good developer tooling.
+fn main() -> Result[Unit] uses io {
+    let rows = read()? |> decode[List[Reading]]()?
+    let loads = [row.watts for row in rows if row.watts > 0]
+    loads |> sum() |> print()
+    return ok(unit)
+}
+```
 
-## Why this exists
+A missing field or wrong value type stops this program before the calculation. A string in the second row's `watts` field produces `error: $[1].watts: expected Int`. The `?` propagates a failed result. A function without `uses io` cannot call `read`, `print` or another function that declares I/O.
 
-This is a long-term project to design a language with its own identity, philosophy and technical direction, rather than a variant of an existing one. The reasoning will be written down in `docs/vision.md` as it develops.
+## Try PLUOS
 
-## Design principles (draft)
+From the repository root, use Python 3.11 or later.
 
-Principles are being drafted in [`docs/principles.md`](docs/principles.md). Nothing is final.
+```sh
+python -m pluos run examples/hello.plu
+python -m pluos run examples/tour.plu
+python -m pluos test examples/ci
+python -m pluos run examples/ci --input examples/ci/jobs.json
+```
 
-## Planned capabilities
+The last command summarizes three build jobs.
 
-All items below are **planned**, not implemented:
+```json
+{"jobs":3,"failed":["integration"],"total_ms":1970}
+```
 
-- A well-defined type system
-- A language specification independent of any implementation
-- Python interoperability in early stages (planned)
-- An independent compiler and runtime in the long term, with native compilation where justified
-- Standard library, package tooling, editor and debugging support
+Open [main.plu](examples/ci/main.plu) and [jobs.plu](examples/ci/jobs.plu) to trace the data from input to report. Change a duration in [jobs.json](examples/ci/jobs.json) to `-1` to try an application error. Change it to `"fast"` to try a type error.
 
-## Syntax
+## Start a project
 
-Syntax has not been designed yet. It will be proposed and discussed through RFCs in `docs/rfcs/`. This section stays empty rather than showing invented examples.
+```sh
+python -m pluos new greeting
+python -m pluos check greeting
+python -m pluos fmt greeting/main.plu --check
+python -m pluos test greeting
+python -m pluos run greeting
+python -m pluos build greeting -o greeting.pyz
+python greeting.pyz
+```
 
-## Architecture (high level)
+The `.pyz` includes checked bytecode and the VM. The recipient needs Python 3.11+ and any explicitly used Python libraries. For a shorter command, install the CLI into an active virtual environment with `python -m pip install .`. Then `pluos` works in place of `python -m pluos`.
 
-The intended long-term shape is a language frontend, an intermediate representation, a runtime, and compiler backends. A first prototype may be written in Python for fast iteration; that prototype is a bootstrap tool and does not define the language.
+## Tools
 
-## Roadmap
+| Command | Behavior |
+| --- | --- |
+| `new DIR` | Create a directory with `main.plu` and a passing test |
+| `check PATH [--json]` | Check declarations and dependencies without execution |
+| `fmt FILE [--check]` | Format one source file or check its formatting |
+| `run PATH [--input FILE] [--steps N]` | Execute `main` with stdin or a UTF-8 file |
+| `test PATH [--steps N]` | Run each reachable test block in a fresh VM |
+| `build PATH [-o APP.pyz]` | Create a new application archive |
+| `schema PATH "List[Job]"` | Print a JSON Schema for a data type |
+| `validate PATH "List[Job]"` | Validate JSON on stdin and print compact JSON on success |
 
-See [ROADMAP.md](ROADMAP.md).
+A directory resolves to `main.plu`. For `run`, `test`, `check` and `build`, omitting the path uses the current directory. To inspect the report input contract, run `python -m pluos schema examples/ci "List[Job]"`.
 
-## Contributing
+## Python interop
 
-Ideas and design feedback are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+[examples/python.plu](examples/python.plu) declares `math.sqrt` with a typed signature. Running it without permission reports `E303`. For trusted code, grant the exact callable at launch.
 
-## Documentation
+```sh
+python -m pluos run examples/python.plu --allow-python math.sqrt
+```
 
-- Vision: `docs/vision.md`
-- Principles: `docs/principles.md`
-- Language specification: *coming later*
+Python imports and functions run with host privileges. Treat programs, archives and Python dependencies as trusted code. Read the [runtime limits](SECURITY.md) before embedding PLUOS.
 
-## License
+## Explore the project
 
-Apache-2.0. See [LICENSE](LICENSE). The name “PLUOS” and its logo are not licensed by the software license.
+- [Design research and direction](docs/vision.md) and [principles](docs/principles.md)
+- [Language specification](docs/spec.md) and [standard library](docs/library.md)
+- [First design proposal](docs/rfcs/0001-bootstrap.md) and [roadmap](ROADMAP.md)
+- [VS Code setup](editor/vscode/README.md) and [contributor guide](CONTRIBUTING.md)
 
-## Acknowledgements
-
-To be added as the project draws on others’ work.
+The software is licensed under [Apache-2.0](LICENSE). The PLUOS name and logo are excluded from the software license.
