@@ -5,12 +5,14 @@ import (
 	"archive/zip"
 	"bytes"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 )
 
 func must(err error) {
@@ -66,15 +68,24 @@ func main() {
 	if got := command(cli, true, "run", app, "--locked", "--input", readings); got != "180 W" {
 		log.Fatalf("bad package result: %s", got)
 	}
-	license := filepath.Join(runtime.GOROOT(), "LICENSE")
+	// A -trimpath build can leave runtime.GOROOT empty. Ask the toolchain
+	// that compiled the CLI for its own license.
+	goRoot := command("go", false, "env", "GOROOT")
+	if !filepath.IsAbs(goRoot) {
+		log.Fatal("go env GOROOT did not return an absolute directory")
+	}
+	license := filepath.Join(goRoot, "LICENSE")
 	buf := &bytes.Buffer{}
 	z := zip.NewWriter(buf)
-	for _, src := range []string{cli, demo, readings, lib, "LICENSE", license, "docs/START.md"} {
-		name := filepath.Base(src)
-		if src == license {
-			name = "GO-LICENSE.txt"
-		}
-		h := &zip.FileHeader{Name: stem + "/" + name, Method: zip.Deflate}
+	files := []struct{ src, name string }{
+		{cli, "pluos" + ext}, {demo, "power" + ext}, {readings, "readings.json"},
+		{lib, filepath.Base(lib)}, {"LICENSE", "LICENSE"}, {license, "GO-LICENSE.txt"},
+		{"docs/START.md", "START.md"},
+	}
+	for _, file := range files {
+		src := file.src
+		h := &zip.FileHeader{Name: stem + "/" + file.name, Method: zip.Deflate}
+		h.Modified = time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC)
 		h.SetMode(0644)
 		if src == cli || src == demo {
 			h.SetMode(0755)
@@ -88,6 +99,33 @@ func main() {
 	}
 	must(z.Close())
 	must(os.WriteFile(archive, buf.Bytes(), 0644))
+	// Exercise the actual ZIP, including permissions, filenames and CRCs.
+	r, err := zip.OpenReader(archive)
+	must(err)
+	if len(r.File) != len(files) {
+		log.Fatal("unexpected archive contents")
+	}
+	extracted := filepath.Join(dir, stem)
+	must(os.Mkdir(extracted, 0755))
+	for i, f := range r.File {
+		if f.Name != stem+"/"+files[i].name {
+			log.Fatalf("unexpected archive path %s", f.Name)
+		}
+		src, e := f.Open()
+		must(e)
+		dst, e := os.OpenFile(filepath.Join(extracted, files[i].name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, f.Mode().Perm())
+		must(e)
+		_, e = io.Copy(dst, src)
+		must(e)
+		must(dst.Close())
+		must(src.Close())
+	}
+	must(r.Close())
+	if got := command(filepath.Join(extracted, "power"+ext), true, "--input", filepath.Join(extracted, "readings.json")); got != "180 W" {
+		log.Fatalf("bad extracted demo result: %s", got)
+	}
+	command(filepath.Join(extracted, "pluos"+ext), true, "--version")
+	fmt.Println("Verified extracted release:", stem)
 	data, err := os.ReadFile(lib)
 	must(err)
 	must(os.WriteFile(filepath.Join("dist", filepath.Base(lib)), data, 0644))
