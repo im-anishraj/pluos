@@ -61,6 +61,27 @@ func expectEight(t *testing.T, dir string) {
 		t.Fatal(out.String())
 	}
 }
+func TestLinkedWorkspace(t *testing.T) {
+	root := t.TempDir()
+	app := newPackage(t, root, "demo", false)
+	lib := newPackage(t, root, "maths", true)
+	alias := filepath.Join(t.TempDir(), "linked")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	must(t, Add(filepath.Join(alias, "demo"), filepath.Join(alias, "maths"), ""))
+	m, err := manifest(app)
+	must(t, err)
+	if path := m.Dependencies["maths"].Path; path != "../maths" {
+		t.Fatalf("non-portable package path: %s", path)
+	}
+	lock := get(t, app, LockFile)
+	must(t, Add(app, lib, ""))
+	if lock != get(t, app, LockFile) {
+		t.Fatal("alias changed lockfile")
+	}
+}
+
 func TestPinnedGraph(t *testing.T) {
 	app, mid, leaf := graphFixture(t)
 	expectEight(t, app)
@@ -109,6 +130,44 @@ func TestPackageBoundaries(t *testing.T) {
 		t.Fatal("orphaned transitive package")
 	}
 }
+func TestLibraryCannotExportMain(t *testing.T) {
+	root := t.TempDir()
+	lib := newPackage(t, root, "maths", true)
+	put(t, lib, "lib.plu", "fn main() {}")
+	rejects(t, Pack(lib, filepath.Join(root, "maths.plupkg")), "E205")
+}
+
+func TestPackageGuide(t *testing.T) {
+	root := t.TempDir()
+	app := newPackage(t, root, "calculator", false)
+	lib := newPackage(t, root, "maths", true)
+	must(t, Add(app, lib, ""))
+	guide := strings.ReplaceAll(get(t, "../../docs", "packages.md"), "\r\n", "\n")
+	_, tail, ok := strings.Cut(guide, "```pluos\n")
+	if !ok {
+		t.Fatal("missing package guide example")
+	}
+	source, _, _ := strings.Cut(tail, "```")
+	put(t, app, "main.plu", source)
+	check := func() {
+		t.Helper()
+		must(t, Install(app, true))
+		p, err := Load(app, true)
+		must(t, err)
+		var out bytes.Buffer
+		must(t, p.Program.Run(strings.NewReader(""), &out, 0))
+		if out.String() != "42\n" {
+			t.Fatal(out.String())
+		}
+		must(t, p.Program.Test(&out, 0))
+	}
+	check()
+	bundle := filepath.Join(root, "maths-0.1.0.plupkg")
+	must(t, Pack(lib, bundle))
+	must(t, Add(app, bundle, ""))
+	check()
+}
+
 func TestPackAndMove(t *testing.T) {
 	_, mid, _ := graphFixture(t)
 	dir := t.TempDir()

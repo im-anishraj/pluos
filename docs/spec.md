@@ -1,10 +1,10 @@
-# PLUOS 0.1 language specification
+# PLUOS 0.2 language specification
 
-This document defines the experimental source language. The [standard library](library.md) is part of the definition. VM instructions, implementation language, file layout inside an archive and internal object representations may change independently.
+This document defines the experimental source language. The [standard library](library.md) is part of the definition. The [native CLI](native.md) implements this version. The [legacy Python toolchain](cli.md) implements 0.1.
 
 ## 1. Source and programs
 
-A program starts at a UTF-8 `.plu` file. A directory selects its `main.plu`. An initial UTF-8 BOM is permitted. Spaces, tabs, CR, LF and `//` comments to the end of the line separate tokens. Newlines have no syntactic meaning. A single semicolon may follow a declaration or a statement.
+A program starts at a UTF-8 `.plu` file. A directory selects `main.plu` for an application or `lib.plu` for a library. An initial UTF-8 BOM is permitted. Spaces, tabs, CR, LF and `//` comments to the end of the line separate tokens. Newlines have no syntactic meaning. A single semicolon may follow a declaration or a statement.
 
 Identifiers match `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive. Reserved words are `use fn record extern uses test if else for in while match return let var true false unit and or not`. A string uses JSON double quotes and escapes and must contain Unicode scalar values. A number begins with one or more decimal digits. It may have a decimal point followed by digits and an exponent of the form `e` or `E`, optional sign and digits. A point or exponent makes it a `Float`. A leading minus is a unary operator.
 
@@ -15,11 +15,11 @@ program     = { declaration [ ";" ] } EOF
 declaration = "use" string
             | "record" name "{" [ fields ] "}"
             | "fn" signature [ "uses" name { "," name } ] block
-            | "extern" "fn" signature "=" string
             | "test" string block
 signature   = name "(" [ fields ] ")" [ "->" type ]
 fields      = name ":" type { "," name ":" type }
-type        = name [ "[" type "]" ]
+type        = qualified [ "[" type "]" ]
+qualified   = name [ "." name ]
 block       = "{" { statement [ ";" ] } "}"
 statement   = ("let" | "var") name [ ":" type ] "=" expr
             | name "=" expr | "return" expr | expr
@@ -29,9 +29,11 @@ conditional = "if" expr block [ "else" (block | conditional) ]
 arm         = ("ok" | "err") "(" name ")" "=>" block
 ```
 
-`use "part.plu"` resolves relative to the importing file. The resolved path must stay under the entry file's directory. Absolute paths and import cycles are errors. Each file contributes its declarations once, in source order with depth-first inclusion. All files share one namespace for record and function names. Forward references and recursive calls are legal. Top-level names cannot duplicate built-in functions or type names.
+`use "part.plu"` resolves relative to the importing file. The resolved path must stay under the entry file's directory. Absolute paths and import cycles are errors. Each file contributes its declarations once, in source order with depth-first inclusion. All files within a package share one namespace for record and function names. Forward references and recursive calls are legal. Top-level names cannot duplicate built-in functions or type names.
 
-A library may omit `main`. An executable defines one ordinary `fn main()` returning `Unit` or `Result[Unit]`. The runtime calls it once as the entry point. An unhandled `err` there prints an error to stderr and fails the process. The checker examines every declaration, including unused functions and tests.
+`use "pkg:maths"` imports a direct dependency declared in `pluos.json`. Use qualified names for its functions and records, including in type annotations and constructors. Imports apply across the importing package. A package cannot refer directly to a transitive dependency without declaring it. A library cannot declare `main`. See [package resolution and locking](packages.md).
+
+A standalone source file can omit `main` for checking or testing. An executable defines one ordinary `fn main()` returning `Unit` or `Result[Unit]`. The runtime calls it once as the entry point. An unhandled `err` there prints an error to stderr and fails the process. The checker examines every declaration, including unused functions and tests.
 
 ## 2. Values and bindings
 
@@ -59,7 +61,7 @@ expr         = prefix { binary prefix | "|>" call }
 prefix       = ("-" | "not") prefix | primary { "." name | "?" }
 primary      = number | string | "unit" | "true" | "false" | name
              | call | "(" expr ")" | list
-call         = name "(" [ arguments ] ")"
+call         = qualified "(" [ arguments ] ")"
              | "decode" "[" type "]" "(" [ arguments ] ")"
 arguments    = argument { "," argument }
 argument     = [ name ":" ] expr
@@ -97,11 +99,11 @@ An expression used as a statement must yield `Unit`. In particular, using a resu
 
 ## 5. Effects, foreign calls and tests
 
-Functions without `uses` have no declared external effects. A caller must declare at least the effects of every callee, even on paths never taken. The known effects are `io` for standard streams and `python` for foreign functions. Effects describe external access. An effect-free function can still fail an assertion or loop forever.
+Functions without `uses` have no declared external effects. A caller must declare at least the effects of every callee, even on paths never taken. The native effect `io` covers standard streams. An effect-free function can still fail an assertion or loop forever.
 
-An external declaration names a Python module and attribute, takes data parameters and returns `Result[T]` for a data type `T`. It implicitly requires `python`. The runtime checks an exact callable grant before importing a module. It passes copies of lists and records as Python lists and dictionaries. Python exceptions derived from `Exception` and invalid return shapes become errors. An absent grant stops execution. See [host trust](../SECURITY.md).
+`extern fn` and `uses python` are reserved for the [0.1 bootstrap](cli.md) and cause diagnostic E222 on the native toolchain. See [runtime limits](../SECURITY.md).
 
-A test has a unique printable, nonblank title and an effect-free `Unit` body. Running tests executes each reachable test once with a new VM. A runtime fault fails that test and later tests still run. Normal execution never invokes test bodies.
+A test has a unique printable, nonblank title and an effect-free `Unit` body. Testing executes each reachable test in the selected package once with a fresh runtime context. Dependency tests run separately. A runtime fault fails that test and later tests still run. Normal execution never invokes test bodies.
 
 ## 6. Data interchange
 

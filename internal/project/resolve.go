@@ -252,7 +252,7 @@ func (g *graph) directory(dir, name, entry string, m Manifest) error {
 			if a.Root != n || a.Modules[n].Version != dep.Version {
 				return fmt.Errorf("expected %s@%s in bundle", n, dep.Version)
 			}
-			if err = g.frozen(n, a.Modules); err != nil {
+			if err = g.frozen(n, a.Modules, map[string]bool{}); err != nil {
 				return err
 			}
 		} else {
@@ -293,7 +293,10 @@ func (g *graph) directory(dir, name, entry string, m Manifest) error {
 	delete(g.active, m.Name)
 	return nil
 }
-func (g *graph) frozen(n string, mods map[string]module) error {
+func (g *graph) frozen(n string, mods map[string]module, checked map[string]bool) error {
+	if checked[n] {
+		return nil
+	}
 	mod, ok := mods[n]
 	if !ok {
 		return fmt.Errorf("missing bundled dependency %s", n)
@@ -311,10 +314,11 @@ func (g *graph) frozen(n string, mods map[string]module) error {
 		if mods[child].Version != mod.Requires[child] {
 			return fmt.Errorf("missing or conflicting pin %s@%s", child, mod.Requires[child])
 		}
-		if err := g.frozen(child, mods); err != nil {
+		if err := g.frozen(child, mods, checked); err != nil {
 			return err
 		}
 	}
+	checked[n] = true
 	if prior, seen := g.modules[n]; seen {
 		delete(g.active, n)
 		if !bytes.Equal(serialize(prior), serialize(mod)) {
@@ -344,6 +348,13 @@ func resolve(dir, entry string, m Manifest) (*graph, []byte, error) {
 	g := &graph{modules: map[string]module{}, active: map[string]bool{}, dirs: map[string]string{}, sources: map[string]string{}}
 	if err := g.directory(dir, "", entry, m); err != nil {
 		return g, nil, err
+	}
+	if m.Kind == "lib" {
+		for _, d := range g.declarations {
+			if d.Module == "" && d.Name == "main" && (d.Kind == "fn" || d.Kind == "record") {
+				return g, nil, &rt.Diagnostic{Pos: d.Pos, Code: "E205", Message: "libraries cannot declare main"}
+			}
+		}
 	}
 	l := lock{1, m.Dependencies, map[string]pin{}}
 	for name, mod := range g.modules {

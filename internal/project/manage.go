@@ -270,12 +270,17 @@ func Add(dir, source, expected string) error {
 		if e != nil {
 			return e
 		}
+		// Match root's canonical directory even when the workspace itself is a symlink.
+		abs, e = filepath.EvalSymlinks(abs)
+		if e != nil {
+			return e
+		}
 		rel, e := filepath.Rel(dir, abs)
 		if e != nil {
 			return e
 		}
 		dep.Path = filepath.ToSlash(rel)
-		if strings.HasSuffix(source, ".plupkg") {
+		if strings.HasSuffix(abs, ".plupkg") {
 			data, err = bundleBytes(abs)
 		} else {
 			child, e := manifest(abs)
