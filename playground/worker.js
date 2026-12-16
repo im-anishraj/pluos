@@ -1,7 +1,22 @@
-async function bootstrap() {
+import { runtimeFetch } from "./download.js";
+
+async function loadRuntime() {
+  const base = new URL("./runtime/", import.meta.url);
   const { loadPyodide } = await import("./runtime/pyodide.mjs");
+  // The loader constructs the WASM URL internally. Adapt only this worker's
+  // downloads during startup, then restore the platform implementation.
+  const original = self.fetch;
+  self.fetch = runtimeFetch(base, original.bind(self), (progress) => self.postMessage({ progress }));
+  try {
+    return await loadPyodide({ indexURL: base.href });
+  } finally {
+    self.fetch = original;
+  }
+}
+
+async function bootstrap() {
   const [py, response] = await Promise.all([
-    loadPyodide({ indexURL: new URL("./runtime/", import.meta.url).href }),
+    loadRuntime(),
     fetch("./pluos.zip"),
   ]);
   if (!response.ok) throw new Error("PLUOS download failed");
