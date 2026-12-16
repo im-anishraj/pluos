@@ -21,6 +21,8 @@ node --test tests/editor.test.cjs
 
 To build an installable wheel, run `python -m pip wheel --no-deps . -w dist`. Test with the installed `pluos` executable from outside the repository. The [editor guide](editor/vscode/README.md) covers VSIX packaging.
 
+For browser work, see the [playground build and smoke test](playground/README.md). The playground ships the same compiler as the CLI. The [power meter](examples/power/main.plu) is also the README example. Update both together and verify that the [animated demo](docs/assets/power.gif) still reflects their output.
+
 ## How a program runs
 
 | Component | Responsibility |

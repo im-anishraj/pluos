@@ -1,0 +1,4 @@
+[
+  {"sensor": "desk", "watts": 120},
+  {"sensor": "lamp", "watts": "60"}
+]

@@ -1,0 +1,8 @@
+record Reading { sensor: Str, watts: Int }
+
+fn main() -> Result[Unit] uses io {
+    let rows = read()? |> decode[List[Reading]]()?
+    let loads = [r.watts for r in rows if r.watts > 0]
+    loads |> sum() |> print()
+    return ok(unit)
+}
