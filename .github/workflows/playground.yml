@@ -13,19 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-go@v7
         with:
-          python-version: "3.13"
+          go-version: "1.27.x"
+          cache: false
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
-      - run: npm ci --prefix playground --ignore-scripts
-      - run: python playground/build.py
+      - run: node playground/build.mjs
       - run: node playground/smoke.mjs
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: playground/dist
+          path: playground/dist/native
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

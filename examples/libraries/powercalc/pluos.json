@@ -1,0 +1,11 @@
+{
+  "name": "powercalc",
+  "version": "0.1.0",
+  "kind": "lib",
+  "dependencies": {
+    "units": {
+      "version": "0.1.0",
+      "path": "../units"
+    }
+  }
+}

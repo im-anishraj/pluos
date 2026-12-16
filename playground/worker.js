@@ -1,35 +1,36 @@
-import { runtimeFetch } from "./download.js";
-
-async function loadRuntime() {
-  const base = new URL("./runtime/", import.meta.url);
-  const { loadPyodide } = await import("./runtime/pyodide.mjs");
-  // The loader constructs the WASM URL internally. Adapt only this worker's
-  // downloads during startup, then restore the platform implementation.
-  const original = self.fetch;
-  self.fetch = runtimeFetch(base, original.bind(self), (progress) => self.postMessage({ progress }));
-  try {
-    return await loadPyodide({ indexURL: base.href });
-  } finally {
-    self.fetch = original;
-  }
-}
+import "./wasm_exec.js";
 
 async function bootstrap() {
-  const [py, response] = await Promise.all([
-    loadRuntime(),
-    fetch("./pluos.zip"),
-  ]);
-  if (!response.ok) throw new Error("PLUOS download failed");
-  py.unpackArchive(await response.arrayBuffer(), "zip");
-  const run = py.runPython("from bridge import run\nrun");
-  self.onmessage = ({ data }) => {
+  const compressed = typeof DecompressionStream !== "undefined";
+  const response = await fetch(compressed ? "./pluos-gzip.bin" : "./pluos.wasm");
+  if (!response.ok || !response.body) throw new Error("PLUOS download failed.");
+  let progress = 0;
+  let last = 0;
+  const stream = response.body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      progress += chunk.byteLength;
+      if (performance.now() - last > 150) {
+        self.postMessage({ progress });
+        last = performance.now();
+      }
+      controller.enqueue(chunk);
+    },
+    flush() { self.postMessage({ progress }); },
+  }));
+  const bytes = compressed ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
+  const go = new Go();
+  const module = await WebAssembly.instantiateStreaming(
+    new Response(bytes, {headers: {"Content-Type": "application/wasm"}}), go.importObject
+  );
+  go.run(module.instance).then(() => self.postMessage({failed: true}));
+  self.onmessage = ({data}) => {
     try {
-      self.postMessage(JSON.parse(run(data.source, data.input, data.action)));
+      self.postMessage(self.runPLUOS(data.source, data.input, data.action));
     } catch {
-      self.postMessage({ failed: true });
+      self.postMessage({failed: true});
     }
   };
-  self.postMessage({ ready: true });
+  self.postMessage({ready: true});
 }
 
-bootstrap().catch((error) => self.postMessage({ failed: true, message: error.message }));
+bootstrap().catch((error) => self.postMessage({failed: true, message: error.message}));

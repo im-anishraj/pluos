@@ -24,6 +24,9 @@ fn main() uses io {
 
     def test_examples_are_formatted(self):
         for source in (Path(__file__).resolve().parents[1] / "examples").rglob("*.plu"):
+            # Packages use the 0.2 grammar. The Go formatter checks every example.
+            if source.with_name("pluos.json").is_file():
+                continue
             with self.subTest(file=source):
                 original = source.read_text(encoding="utf-8")
                 self.assertEqual(format_source(original, str(source)), original)

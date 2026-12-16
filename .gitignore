@@ -11,3 +11,7 @@ dist/
 .pytest_cache/
 .coverage
 node_modules/
+/bin/
+*.exe
+*.plupkg
+/pluos-cli
