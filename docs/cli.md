@@ -29,6 +29,8 @@ A directory resolves to `main.plu`. Omitting the path for check, run, test or bu
 | `schema PATH "List[Job]"` | Print JSON Schema for a data type |
 | `validate PATH "List[Job]"` | Check JSON on stdin and print compact JSON on success |
 
+For examples of compiler errors and how to fix them, see [Common compiler diagnostics](diagnostics.md).
+
 ## Run the CI report
 
 From the repository root, use the [CI example](../examples/ci/main.plu) to process three jobs.
