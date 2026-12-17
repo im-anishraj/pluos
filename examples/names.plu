@@ -1,0 +1,28 @@
+fn clean_names(text: Str) -> List[Str] {
+    var names: List[Str] = []
+    for line in lines(text) {
+        let name = trim(line)
+        if name != "" {
+            names = append(names, name)
+        }
+    }
+    return names
+}
+
+fn main() -> Result[Unit] uses io {
+    let text = read()?
+    print(encode(clean_names(text)))
+    return ok(unit)
+}
+
+test "empty input" {
+    assert(encode(clean_names("")) == "[]")
+}
+
+test "blank lines and Unicode" {
+    assert(encode(clean_names("  Ana \n  \n 李\n")) == "[\"Ana\",\"李\"]")
+}
+
+test "order, spelling and repeated names" {
+    assert(encode(clean_names("Ana\nana\nAna")) == "[\"Ana\",\"ana\",\"Ana\"]")
+}

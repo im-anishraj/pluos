@@ -92,6 +92,7 @@ The first run prints `180`. The second fails with `error: $[1].watts: expected I
 | --- | --- |
 | [Hello, PLUOS](examples/hello.plu) | Write a first function and print a message |
 | [Factorials](examples/tour.plu) | Compare recursion with a loop in a test |
+| [Clean a list of names](examples/names.plu) | Read plain text, trim blank lines and print JSON |
 | [Power meter](examples/power/main.plu) | Decode JSON, filter rows and use a pipeline |
 | [CI report](examples/ci/main.plu) | Split a program across files and test business rules |
 | [Package application](examples/packages/main.plu) | Use a record and a function from another library |
